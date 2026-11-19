@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}审批待办 - CampusEvent 管理后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">待审核报名审批中心</h1>
+        <p class="page-subtitle">审查学生的活动准入申请，批准时系统将自动复核剩余名额 (用例 C6, C7, C8)</p>
+    </div>
+</div>
+
+<div class="card table-card">
+    {% if pending_list %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>申请ID</th>
+                        <th>申请学生</th>
+                        <th>学号</th>
+                        <th>目标活动</th>
+                        <th>当前已通过/容量</th>
+                        <th>申请提交时间</th>
+                        <th>审批操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pending_list %}
+                        <tr>
+                            <td>#{{ p.registration_id }}</td>
+                            <td><strong>{{ p.student_name }}</strong></td>
+                            <td><code>{{ p.student_id }}</code></td>
+                            <td>
+                                <a href="{{ url_for('activity_detail', activity_id=p.activity_id) }}" class="font-bold">
+                                    {{ p.activity_title }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-light">容量上限 {{ p.capacity }} 人</span>
+                            </td>
+                            <td>{{ p.created_at }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <form action="{{ url_for('admin_approve_reg', reg_id=p.registration_id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">✅ 批准通过</button>
+                                    </form>
+                                    <form action="{{ url_for('admin_reject_reg', reg_id=p.registration_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('确定要拒绝该学生的报名申请吗？');">
+                                        <button type="submit" class="btn btn-sm btn-danger">❌ 拒绝</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">☕</div>
+            <h3>当前暂无待审核的报名申请</h3>
+            <p>所有审核型活动的报名申请均已处理完毕。</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

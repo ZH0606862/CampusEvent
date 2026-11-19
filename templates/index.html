@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">校园活动大厅</h1>
+        <p class="page-subtitle">探索丰富多彩的校园学术、竞赛、社团及志愿活动</p>
+    </div>
+
+    {% if current_user_type == 'ADMIN' %}
+        <a href="{{ url_for('admin_create_activity') }}" class="btn btn-primary">+ 发布新活动</a>
+    {% endif %}
+</div>
+
+<!-- 筛选搜索栏 (P2-F02) -->
+<section class="card filter-card">
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <div class="search-input-group">
+            <input 
+                type="text" 
+                name="keyword" 
+                placeholder="搜索活动名称或分类..." 
+                value="{{ keyword }}" 
+                class="form-control"
+            >
+            <button type="submit" class="btn btn-secondary">🔍 筛选</button>
+            {% if keyword %}
+                <a href="{{ url_for('index') }}" class="btn btn-outline">重置</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<!-- 活动卡片网格 -->
+<section class="activity-grid">
+    {% if activities %}
+        {% for act in activities %}
+            <div class="activity-card card {% if act.is_full %}card-full{% endif %}">
+                <div class="card-header">
+                    <span class="badge badge-category">{{ act.category }}</span>
+                    {% if act.policy_type == 'DIRECT' or act.policy_type == '直接报名' %}
+                        <span class="badge badge-direct">⚡ 直接报名</span>
+                    {% else %}
+                        <span class="badge badge-audit">📋 管理员审核</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="card-title">
+                    <a href="{{ url_for('activity_detail', activity_id=act.activity_id) }}">{{ act.title }}</a>
+                </h2>
+
+                <div class="card-meta">
+                    <div class="meta-item"><span>🕒 时间：</span><strong>{{ act.start_at }}</strong></div>
+                    <div class="meta-item"><span>📍 地点：</span>{{ act.location }}</div>
+                </div>
+
+                <!-- 名额统计看板条 (附录 B.2 规则3 / P2-F08) -->
+                <div class="capacity-box">
+                    <div class="capacity-labels">
+                        <span>名额：<strong>{{ act.approved_count }} / {{ act.capacity }}</strong> 人</span>
+                        {% if act.is_full %}
+                            <span class="text-danger font-bold">已报满</span>
+                        {% else %}
+                            <span class="text-success">剩余 {{ act.remaining_capacity }} 席</span>
+                        {% endif %}
+                    </div>
+                    {% if act.pending_count > 0 %}
+                        <div class="pending-tip">（另有 {{ act.pending_count }} 人待审核）</div>
+                    {% endif %}
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill {% if act.is_full %}fill-full{% endif %}" 
+                             style="width: {{ [100, (act.approved_count / act.capacity * 100)|round(1)]|min }}%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <a href="{{ url_for('activity_detail', activity_id=act.activity_id) }}" class="btn btn-sm btn-outline">查看详情</a>
+                    
+                    {% if current_user_type == 'STUDENT' %}
+                        {% if not act.is_full or act.policy_type == 'AUDIT' or act.policy_type == '管理员审核' %}
+                            <form action="{{ url_for('register_activity', activity_id=act.activity_id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-primary">立即报名</button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-sm btn-disabled" disabled>名额已满</button>
+                        {% endif %}
+                    {% else %}
+                        <div class="admin-actions">
+                            <a href="{{ url_for('admin_edit_activity', activity_id=act.activity_id) }}" class="btn btn-sm btn-outline">编辑</a>
+                            <form action="{{ url_for('admin_delete_activity', activity_id=act.activity_id) }}" method="POST" onsubmit="return confirm('确定要下架此活动吗？');">
+                                <button type="submit" class="btn btn-sm btn-danger">下架</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state card">
+            <div class="empty-icon">🎈</div>
+            <h3>暂无活动数据</h3>
+            <p>没有匹配的校园活动，您可以尝试调整搜索关键词或发布新活动。</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

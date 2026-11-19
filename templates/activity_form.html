@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}编辑活动{% else %}发布新活动{% endif %}{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="card form-card">
+        <h2 class="form-title">{% if is_edit %}编辑校园活动{% else %}发布新校园活动{% endif %}</h2>
+        <p class="form-desc">填写活动信息及准入规则配置（管理员专属操作）</p>
+
+        <form method="POST" action="{% if is_edit %}{{ url_for('admin_edit_activity', activity_id=activity.activity_id) }}{% else %}{{ url_for('admin_create_activity') }}{% endif %}">
+            <div class="form-group">
+                <label class="form-label">活动标题 *</label>
+                <input type="text" name="title" class="form-control" required placeholder="例如：第十二届全国大学生数学建模校内选拔赛" value="{{ activity.title if is_edit else '' }}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-half">
+                    <label class="form-label">活动分类 *</label>
+                    <select name="category" class="form-select">
+                        {% for cat in ['学术讲座', '学科竞赛', '创新创业', '志愿公益', '文体活动', '社团沙龙'] %}
+                            <option value="{{ cat }}" {% if is_edit and activity.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group col-half">
+                    <label class="form-label">人数容量上限 (Capacity) *</label>
+                    <input type="number" name="capacity" class="form-control" min="1" max="1000" required value="{{ activity.capacity if is_edit else '5' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-half">
+                    <label class="form-label">开始时间 *</label>
+                    <input type="text" name="start_at" class="form-control" required placeholder="YYYY-MM-DD HH:MM:SS" value="{{ activity.start_at if is_edit else default_start }}">
+                </div>
+
+                <div class="form-group col-half">
+                    <label class="form-label">举办地点 *</label>
+                    <input type="text" name="location" class="form-control" required placeholder="例如：行政楼报告厅 / 线上腾讯会议" value="{{ activity.location if is_edit else '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">报名规则与准入策略 (RegistrationPolicy) *</label>
+                <select name="policy_type" class="form-select">
+                    <option value="DIRECT" {% if is_edit and (activity.policy_type == 'DIRECT' or activity.policy_type == '直接报名') %}selected{% endif %}>
+                        ⚡ 直接报名 (名额充足直接通过，无需审核)
+                    </option>
+                    <option value="AUDIT" {% if is_edit and (activity.policy_type == 'AUDIT' or activity.policy_type == '管理员审核') %}selected{% endif %}>
+                        📋 管理员审核 (申请后进入审核池，管理员确认后方可通过)
+                    </option>
+                </select>
+                <small class="field-hint">注：底层采用面向对象策略模式设计，未来可无缝扩展多类型门槛策略。</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 保存并发布</button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

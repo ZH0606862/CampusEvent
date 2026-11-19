@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ activity.title }} - 活动详情{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="card">
+        <div class="detail-header">
+            <div>
+                <span class="badge badge-category">{{ activity.category }}</span>
+                {% if activity.policy_type == 'DIRECT' or activity.policy_type == '直接报名' %}
+                    <span class="badge badge-direct">⚡ 直接报名</span>
+                {% else %}
+                    <span class="badge badge-audit">📋 管理员审核</span>
+                {% endif %}
+                <h1 class="detail-title">{{ activity.title }}</h1>
+            </div>
+            
+            {% if current_user_type == 'ADMIN' %}
+                <div class="admin-top-actions">
+                    <a href="{{ url_for('admin_edit_activity', activity_id=activity.activity_id) }}" class="btn btn-sm btn-outline">编辑活动</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-info-grid">
+            <div class="info-block">
+                <span class="info-label">🕒 活动时间</span>
+                <span class="info-value font-bold">{{ activity.start_at }}</span>
+            </div>
+            <div class="info-block">
+                <span class="info-label">📍 活动地点</span>
+                <span class="info-value">{{ activity.location }}</span>
+            </div>
+            <div class="info-block">
+                <span class="info-label">👥 人数上限 (Capacity)</span>
+                <span class="info-value">{{ activity.capacity }} 人</span>
+            </div>
+            <div class="info-block">
+                <span class="info-label">📊 当前名额情况</span>
+                <span class="info-value">
+                    已通过：<strong class="text-primary">{{ activity.approved_count }}</strong> 人 
+                    / 剩余：<strong class="{% if activity.is_full %}text-danger{% else %}text-success{% endif %}">{{ activity.remaining_capacity }}</strong> 席
+                    {% if activity.pending_count > 0 %}
+                        （{{ activity.pending_count }} 人待审核）
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 报名操作区 -->
+        <div class="action-box">
+            {% if current_user_type == 'STUDENT' %}
+                {% if user_reg %}
+                    <div class="reg-status-banner status-banner-{{ user_reg.status }}">
+                        <div class="banner-text">
+                            <h3>您已提交该活动的报名</h3>
+                            <p>当前报名状态为：<strong class="status-pill status-pill-{{ user_reg.status }}">{{ user_reg.status }}</strong></p>
+                            <p class="text-muted">报名时间：{{ user_reg.created_at }}</p>
+                        </div>
+                        {% if user_reg.status in ('待审核', '已通过') %}
+                            <form action="{{ url_for('cancel_registration', reg_id=user_reg.registration_id) }}" method="POST" onsubmit="return confirm('确定要取消此活动的报名吗？取消后名额将即刻释放。');">
+                                <button type="submit" class="btn btn-danger">取消报名</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="apply-box">
+                        <p class="apply-hint">
+                            {% if activity.policy_type == 'DIRECT' or activity.policy_type == '直接报名' %}
+                                💡 本活动为【直接报名】类型，名额充足时点击报名将<strong>自动通过</strong>并通知您。
+                            {% else %}
+                                💡 本活动为【管理员审核】类型，点击提交后进入<strong>待审核池</strong>，待管理员批准后生效。
+                            {% endif %}
+                        </p>
+
+                        {% if activity.is_full and (activity.policy_type == 'DIRECT' or activity.policy_type == '直接报名') %}
+                            <button class="btn btn-disabled btn-lg" disabled>名额已报满，暂无法报名</button>
+                        {% else %}
+                            <form action="{{ url_for('register_activity', activity_id=activity.activity_id) }}" method="POST">
+                                <button type="submit" class="btn btn-primary btn-lg">立即提交报名</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="admin-notice-box">
+                    <p>您当前以<strong>【校园管理员】</strong>身份查看此页面。如需测试学生报名流程，请使用顶部导航栏快速切换学生角色。</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="back-link-box">
+            <a href="{{ url_for('index') }}" class="btn btn-outline">⬅️ 返回活动大厅</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
