@@ -8,12 +8,15 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from models import init_db, get_db_connection, DEFAULT_DB_PATH
 from services import ActivityService, RegistrationService, NotificationService
 from policies import PolicyFactory
+from observers import AuditLogObserver
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "campusevent-secret-key-2026")
 app.config["DATABASE"] = os.environ.get("CAMPUSEVENT_DB", DEFAULT_DB_PATH)
 
 reg_service = RegistrationService()
+# CR-02: 注册安全审计观察者
+reg_service.event_publisher.register_observer(AuditLogObserver())
 
 
 def get_current_db() -> str:

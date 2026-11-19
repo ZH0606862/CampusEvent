@@ -51,6 +51,9 @@
                     <option value="AUDIT" {% if is_edit and (activity.policy_type == 'AUDIT' or activity.policy_type == '管理员审核') %}selected{% endif %}>
                         📋 管理员审核 (申请后进入审核池，管理员确认后方可通过)
                     </option>
+                    <option value="THRESHOLD" {% if is_edit and (activity.policy_type == 'THRESHOLD' or activity.policy_type == '积分门槛') %}selected{% endif %}>
+                        🌟 积分门槛准入 (CR-01新增：学生学业/信用积分需达80分以上)
+                    </option>
                 </select>
                 <small class="field-hint">注：底层采用面向对象策略模式设计，未来可无缝扩展多类型门槛策略。</small>
             </div>

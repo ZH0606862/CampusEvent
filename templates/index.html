@@ -40,6 +40,8 @@
                     <span class="badge badge-category">{{ act.category }}</span>
                     {% if act.policy_type == 'DIRECT' or act.policy_type == '直接报名' %}
                         <span class="badge badge-direct">⚡ 直接报名</span>
+                    {% elif act.policy_type == 'THRESHOLD' or act.policy_type == '积分门槛' %}
+                        <span class="badge badge-warning">🌟 积分门槛</span>
                     {% else %}
                         <span class="badge badge-audit">📋 管理员审核</span>
                     {% endif %}
