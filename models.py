@@ -138,6 +138,15 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
                 INSERT INTO email_logs (recipient, student_id, activity_id, subject, content, status, error_message, created_at)
                 VALUES ('242806010109@stu.edu.cn', 242806010109, 2, '【CampusEvent】活动报名成功确认函', '李哲涵同学，您报名的活动已通过审核。', 'SUCCESS', NULL, ?)
             """, (now.strftime("%Y-%m-%d %H:%M:%S"),))
+        else:
+            # 确保即使已有旧数据，也自动补齐 CR-01 年级限定活动
+            cursor.execute("SELECT COUNT(*) AS count FROM activities WHERE policy_type = 'GRADE_LIMIT'")
+            if cursor.fetchone()["count"] == 0:
+                now = datetime.now()
+                cursor.execute("""
+                    INSERT INTO activities (title, category, start_at, location, capacity, policy_type, is_deleted, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, ("第十四届全国大学生数学建模校内邀请赛 (限大二/大三)", "学科竞赛", (now + timedelta(days=6)).strftime("%Y-%m-%d 14:00:00"), "创新大楼 A302", 2, "GRADE_LIMIT", 0, now.strftime("%Y-%m-%d %H:%M:%S")))
 
         conn.commit()
     finally:
