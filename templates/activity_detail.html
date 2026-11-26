@@ -10,8 +10,8 @@
                 <span class="badge badge-category">{{ activity.category }}</span>
                 {% if activity.policy_type == 'DIRECT' or activity.policy_type == '直接报名' %}
                     <span class="badge badge-direct">⚡ 直接报名</span>
-                {% elif activity.policy_type == 'THRESHOLD' or activity.policy_type == '积分门槛' %}
-                    <span class="badge badge-warning">🌟 积分门槛准入 (80分)</span>
+                {% elif activity.policy_type == 'GRADE_LIMIT' or activity.policy_type == '年级限定直接报名' %}
+                    <span class="badge badge-category" style="background:#f3e8ff; color:#7e22ce;">🎓 年级限定 (限大二/大三)</span>
                 {% else %}
                     <span class="badge badge-audit">📋 管理员审核</span>
                 {% endif %}

@@ -2,6 +2,7 @@ from .base import RegistrationPolicy, PolicyResult, PolicyFactory
 from .direct import DirectRegistrationPolicy
 from .audit import AuditRegistrationPolicy
 from .threshold import CreditThresholdPolicy
+from .grade_limit import GradeLimitRegistrationPolicy
 
 __all__ = [
     "RegistrationPolicy",
@@ -9,5 +10,6 @@ __all__ = [
     "PolicyFactory",
     "DirectRegistrationPolicy",
     "AuditRegistrationPolicy",
-    "CreditThresholdPolicy"
+    "CreditThresholdPolicy",
+    "GradeLimitRegistrationPolicy"
 ]

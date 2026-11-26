@@ -1,11 +1,11 @@
-# CampusEvent 校园活动报名系统 - UML 类图模型
+# CampusEvent 校园活动报名系统 - UML 类图模型 (v2.0 变更版)
 
 > **项目**：实验二 基于设计模式的校园活动报名与管理系统  
 > **设计人**：李哲涵（242806010109）  
 
 ---
 
-## 一、 初始架构 UML 类图 (Baseline-v1)
+## 一、 需求变更后完整架构 UML 类图 (Change-v2)
 
 ```mermaid
 classDiagram
@@ -13,6 +13,7 @@ classDiagram
         +int student_id
         +string name
         +int score
+        +int grade
     }
 
     class Activity {
@@ -45,6 +46,18 @@ classDiagram
         +bool is_read
     }
 
+    class EmailLog {
+        +int log_id
+        +string recipient
+        +int student_id
+        +int activity_id
+        +string subject
+        +string content
+        +string status
+        +string error_message
+        +string created_at
+    }
+
     class RegistrationPolicy {
         <<interface>>
         +evaluate(student, activity, context) PolicyResult*
@@ -55,6 +68,10 @@ classDiagram
     }
 
     class AuditRegistrationPolicy {
+        +evaluate(student, activity, context) PolicyResult
+    }
+
+    class GradeLimitRegistrationPolicy {
         +evaluate(student, activity, context) PolicyResult
     }
 
@@ -80,17 +97,27 @@ classDiagram
 
     class RegistrationObserver {
         <<interface>>
-        +on_registration_changed(RegistrationEvent event)*
+        +on_registration_changed(RegistrationEvent event, string db_path)*
     }
 
     class InAppNotificationObserver {
-        +on_registration_changed(RegistrationEvent event)
+        +on_registration_changed(RegistrationEvent event, string db_path)
+    }
+
+    class EmailNotificationObserver {
+        +on_registration_changed(RegistrationEvent event, string db_path)
+    }
+
+    class MockEmailSender {
+        +bool simulate_network_failure$
+        +send_email(...) bool$
+        +get_all_logs(string db_path) list$
     }
 
     class EventPublisher {
         -List~RegistrationObserver~ observers
         +register_observer(RegistrationObserver observer)
-        +publish(RegistrationEvent event)
+        +publish(RegistrationEvent event, string db_path)
     }
 
     class RegistrationService {
@@ -102,33 +129,17 @@ classDiagram
         +reject(registration_id) tuple
     }
 
-    class ActivityService {
-        +create_activity(data) int
-        +update_activity(id, data) bool
-        +delete_activity(id) bool
-        +get_activity_statistics(id) dict
-        +list_activities(keyword) list
-    }
-
     %% 继承实现关系
     RegistrationPolicy <|.. DirectRegistrationPolicy : Realization
     RegistrationPolicy <|.. AuditRegistrationPolicy : Realization
-    RegistrationObserver <|.. InAppNotificationObserver : Realization
+    RegistrationPolicy <|.. GradeLimitRegistrationPolicy : Realization (CR-01新增)
 
-    %% 依赖与关联关系
-    RegistrationPolicy ..> PolicyResult : Returns
-    PolicyFactory ..> RegistrationPolicy : Creates
-    RegistrationService --> PolicyFactory : Uses
+    RegistrationObserver <|.. InAppNotificationObserver : Realization
+    RegistrationObserver <|.. EmailNotificationObserver : Realization (CR-02新增)
+
+    EmailNotificationObserver --> MockEmailSender : Uses
+    MockEmailSender ..> EmailLog : Writes
     RegistrationService --> EventPublisher : Uses
     EventPublisher o-- RegistrationObserver : Aggregates
-    RegistrationObserver ..> RegistrationEvent : Observes
-    RegistrationService ..> RegistrationEvent : Fires
-    RegistrationService ..> Registration : Manages
-    ActivityService ..> Activity : Manages
+    RegistrationService ..> RegistrationPolicy : Evaluates
 ```
-
----
-
-## 二、 架构扩展点说明（针对需求变更）
-- **报名规则扩展**：若新增“信用分阈值”或“问卷答题”策略，只需新建类实现 `RegistrationPolicy` 接口，并在 `PolicyFactory` 中登记类型，`RegistrationService` 的任何代码均**无需修改**。
-- **通知机制扩展**：若新增“外部邮件推送”或“审计安全日志”，只需实现 `RegistrationObserver` 接口并注入 `EventPublisher`，报名主流程**完全零侵入**。

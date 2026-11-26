@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CampusEvent 校园活动报名系统{% endblock %}</title>
+    <title>{% block title %}CampusEvent 校园活动报名系统 v2.0{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -19,14 +19,14 @@
                 {% endif %}
             </div>
 
-            <!-- 便捷角色切换表单 -->
+            <!-- 便捷角色切换表单 (支持大一至大四测试 CR1-01~04) -->
             <form action="{{ url_for('switch_role') }}" method="POST" class="role-switcher-form">
                 <label>快速体验角色：</label>
                 <select name="role_select" onchange="handleRoleSwitch(this)">
-                    <option value="student_242806010109" {% if current_user_type == 'STUDENT' and current_student_id == 242806010109 %}selected{% endif %}>学生：李哲涵 (本人)</option>
-                    <option value="student_1001" {% if current_user_type == 'STUDENT' and current_student_id == 1001 %}selected{% endif %}>学生：学生A (1001)</option>
-                    <option value="student_1002" {% if current_user_type == 'STUDENT' and current_student_id == 1002 %}selected{% endif %}>学生：学生B (1002)</option>
-                    <option value="student_1003" {% if current_user_type == 'STUDENT' and current_student_id == 1003 %}selected{% endif %}>学生：学生C (1003)</option>
+                    <option value="student_242806010109" {% if current_user_type == 'STUDENT' and current_student_id == 242806010109 %}selected{% endif %}>李哲涵 (大三，符合限定)</option>
+                    <option value="student_1001" {% if current_user_type == 'STUDENT' and current_student_id == 1001 %}selected{% endif %}>学生A (大二，符合限定 CR1-01)</option>
+                    <option value="student_1002" {% if current_user_type == 'STUDENT' and current_student_id == 1002 %}selected{% endif %}>学生B (大一，被拦截 CR1-03)</option>
+                    <option value="student_1003" {% if current_user_type == 'STUDENT' and current_student_id == 1003 %}selected{% endif %}>学生C (大四，被拦截 CR1-04)</option>
                     <option value="admin" {% if current_user_type == 'ADMIN' %}selected{% endif %}>管理员：Admin (审批与发布)</option>
                 </select>
             </form>
@@ -39,7 +39,7 @@
             <a href="{{ url_for('index') }}" class="brand-logo">
                 <span class="logo-icon">🎪</span>
                 <span class="logo-text">CampusEvent</span>
-                <span class="logo-tag">校园活动平台</span>
+                <span class="logo-tag">校园活动平台 v2.0</span>
             </a>
 
             <nav class="nav-links">
@@ -53,8 +53,10 @@
                             <span class="unread-bubble">{{ unread_msg_count }}</span>
                         {% endif %}
                     </a>
+                    <a href="{{ url_for('email_logs') }}" class="nav-item" style="color: #4f46e5;">📨 邮件记录(CR-02)</a>
                 {% else %}
                     <a href="{{ url_for('admin_approvals') }}" class="nav-item">审批待办</a>
+                    <a href="{{ url_for('email_logs') }}" class="nav-item">📨 邮件审计日志</a>
                     <a href="{{ url_for('admin_create_activity') }}" class="btn btn-primary btn-sm">+ 发布新活动</a>
                 {% endif %}
             </nav>
@@ -80,7 +82,7 @@
     </main>
 
     <footer class="footer">
-        <p>CampusEvent 校园活动报名与管理系统 &copy; 2026 | 基于面向对象设计模式构建 | 李哲涵 (242806010109)</p>
+        <p>CampusEvent 校园活动报名与管理系统 v2.0 &copy; 2026 | 基于面向对象设计模式构建 (CR-01/CR-02 变更演化版) | 李哲涵 (242806010109)</p>
     </footer>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>

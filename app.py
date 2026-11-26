@@ -8,14 +8,16 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from models import init_db, get_db_connection, DEFAULT_DB_PATH
 from services import ActivityService, RegistrationService, NotificationService
 from policies import PolicyFactory
-from observers import AuditLogObserver
+from observers import AuditLogObserver, EmailNotificationObserver, MockEmailSender
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "campusevent-secret-key-2026")
 app.config["DATABASE"] = os.environ.get("CAMPUSEVENT_DB", DEFAULT_DB_PATH)
 
 reg_service = RegistrationService()
-# CR-02: 注册安全审计观察者
+# CR-02 变更：注册模拟邮件通知观察者 (原有站内信继续运行)
+reg_service.event_publisher.register_observer(EmailNotificationObserver())
+# 注册审计流水观察者
 reg_service.event_publisher.register_observer(AuditLogObserver())
 
 
@@ -117,6 +119,14 @@ def cancel_registration(reg_id: int):
     else:
         flash(msg, "danger")
     return redirect(url_for("my_registrations"))
+
+
+@app.route("/email-logs")
+def email_logs():
+    """查看系统模拟邮件发送记录 (CR-02 变更专属验收页面)"""
+    db_path = get_current_db()
+    logs = MockEmailSender.get_all_logs(db_path)
+    return render_template("email_logs.html", logs=logs)
 
 
 @app.route("/messages")

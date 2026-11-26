@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}模拟邮件通知记录 - CampusEvent v2.0{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">模拟邮件发送日志 (MockEmailSender)</h1>
+        <p class="page-subtitle">CR-02 变更验收：站内信之外同步投递邮件通知，记录收件人、主题、内容、状态与时间</p>
+    </div>
+</div>
+
+<div class="card table-card">
+    {% if logs %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>日志ID</th>
+                        <th>收件人 (Recipient)</th>
+                        <th>学号</th>
+                        <th>活动ID</th>
+                        <th>邮件主题</th>
+                        <th>邮件正文预览</th>
+                        <th>发送状态</th>
+                        <th>发送时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in logs %}
+                        <tr>
+                            <td>#{{ l.log_id }}</td>
+                            <td><code>{{ l.recipient }}</code></td>
+                            <td>{{ l.student_id }}</td>
+                            <td>
+                                <a href="{{ url_for('activity_detail', activity_id=l.activity_id) }}">活动#{{ l.activity_id }}</a>
+                            </td>
+                            <td><strong>{{ l.subject }}</strong></td>
+                            <td style="max-width: 280px; font-size: 0.82rem; color: #475569;">{{ l.content }}</td>
+                            <td>
+                                {% if l.status == 'SUCCESS' %}
+                                    <span class="badge badge-success">✓ 投递成功</span>
+                                {% else %}
+                                    <span class="badge badge-danger">✗ 发送失败 (已留痕)</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 0.8rem; color: #64748b;">{{ l.created_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">✉️</div>
+            <h3>当前暂无邮件发送记录</h3>
+            <p>当学生直接报名成功、或管理员审批通过/拒绝时，EmailNotificationObserver 将自动生成模拟邮件流水。</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
